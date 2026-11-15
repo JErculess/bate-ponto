@@ -5,8 +5,21 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "ios": { "supportsTablet": true },
-    "android": { "package": "com.jerculess.bateponto", "versionCode": 1 },
-    "plugins": ["expo-sqlite"]
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.jerculess.bateponto",
+      "versionCode": 1
+    },
+    "plugins": [
+      "expo-sqlite"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "b9b81a30-77bc-4b9a-ae64-ce331bb1393e"
+      }
+    },
+    "owner": "jerculess-team"
   }
 }
