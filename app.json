@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "ios": { "supportsTablet": true },
-    "android": { "package": "com.bateponto.app" },
+    "android": { "package": "com.jerculess.bateponto", "versionCode": 1 },
     "plugins": ["expo-sqlite"]
   }
 }
