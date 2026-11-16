@@ -1,56 +1,59 @@
-# Bate-Ponto — primeira versão
+# Bate-Ponto — 0.2.0
 
-Aplicativo React Native/Expo para Android e iOS. Implementado: Meu Trabalho editável, validação, armazenamento SQLite offline, histórico imutável de configurações e prévia dos horários informados.
+Protótipo Android/iOS com React Native, Expo SDK 54 e SQLite local. Projeto Expo: `@jerculess-team/bate-ponto`. Android: `com.jerculess.bateponto`.
 
-## Executar
+## Abas
 
-Com Node.js e npm instalados, nesta pasta:
+- **Ponto:** cronômetro por jornada, entrada, intervalos, retorno, saída e registros do dia. O tempo é reconstruído dos horários persistidos, inclusive depois de fechar o app. Intervalos não contam como trabalho. Uma única jornada pode ficar aberta.
+- **Horas:** navegação por semana e mês, total diário/semanal/mensal, média diária do mês e excedentes estimados. A média usa somente dias com trabalho registrado. Sessões atravessando meia-noite são repartidas por data. A jornada em andamento entra nos totais.
+- **Agenda:** adicionar, editar, concluir, reabrir e excluir projetos, com cliente opcional, prazo e observações. Destaques para atrasados, prazo hoje e próximos três dias. Sem notificações nesta versão.
+- **Ganhos:** salário e horas extras pagos em cada quinzena, comissão no último dia do mês e descontos. Soma em centavos, total de cada quinzena e total líquido do mês. Valores são declarados pelo usuário; não são inferidos do total recebido.
+- **Meu Trabalho:** salário, jornada, divisor, horários, adicional, informação de compensação e histórico das configurações com data de validade.
+
+## Armazenamento e atualização
+
+Tudo permanece no aparelho em `bateponto.db`. A migração adiciona tabelas de jornadas, projetos e ganhos sem apagar configurações da versão 0.1.0. Instalar atualização por cima com o mesmo pacote e a mesma chave deve preservar os dados. Não desinstale a versão anterior nem limpe seus dados para atualizar.
+
+As jornadas guardam uma cópia das configurações usadas na entrada. A configuração do primeiro registro do dia fornece a referência diária. Para a referência semanal, os dias sem sessão usam a versão válida naquela data. Alterações de configuração não reescrevem jornadas anteriores.
+
+Cronômetro usa os horários do aparelho; não usa serviço contínuo em segundo plano. Ao reabrir, reconstrói a duração. Use data/hora automáticas. Mudanças manuais do relógio ou de fuso podem afetar o acompanhamento; retrocessos detectados são bloqueados ao registrar nova batida. Datas, semanas e prazos seguem o fuso atual do aparelho.
+
+Não há login, sincronização ou backup remoto. Desinstalar, limpar dados ou perder o aparelho pode resultar em perda de dados. O esquema em `supabase/schema.sql` é apenas uma preparação inicial de configurações e não cobre as novas tabelas locais.
+
+## Limites dos cálculos
+
+A estimativa de excedentes considera segunda a sexta, jornada semanal cadastrada e declaração de compensação. Com compensação declarada, a referência diária é a jornada semanal dividida por cinco. Sem compensação, usa o menor valor entre oito horas e jornada semanal dividida por cinco. Sábados e domingos têm referência contratual zero neste modelo. Sem compensação informada ou configuração histórica suficiente, a estimativa semanal fica pendente.
+
+Excedentes semanais e diários não são somados em duplicidade: usa o maior entre a soma dos diários e o excesso sobre a referência semanal. No mês, a soma exibida é apenas de excedentes diários; não representa fechamento de folha e não atribui automaticamente a um mês excedentes de semanas que atravessam dois meses.
+
+Não aplica feriados, tolerâncias, banco de horas, adicional noturno, DSR, instrumentos coletivos nem regras especiais de comissionistas. Ganhos são valores declarados recebidos, separados da estimativa de horas; a tela não calcula impostos, reflexos de comissões ou diferenças salariais devidas. Não foi validado como sistema oficial de registro eletrônico de ponto. É necessário validar requisitos trabalhistas antes de comercialização com essa finalidade.
+
+## Executar e gerar APK
+
+Node.js 24 recomendado para os testes com SQLite integrado.
 
 ```sh
-npm install
-npx expo install --fix
+npm ci
 npm test
-npm start
+npx expo install --check
+npx expo start
 ```
-
-Base Expo SDK 54. Use um cliente de desenvolvimento compatível com esse SDK; o Expo Go atual pode exigir atualização do projeto. Para compilação local de iOS é necessário macOS/Xcode. Esta entrega não contém APK nem publicação em lojas.
-
-## Gerar o APK Android
-
-O perfil `preview` de `eas.json` gera um APK instalável, independente do Expo Go. A compilação usa uma conta Expo e o serviço EAS Build; ainda não foi iniciada nesta entrega.
 
 ```sh
 npx eas-cli@latest login
-npx eas-cli@latest build:configure --platform android
 npx eas-cli@latest build --platform android --profile preview
 ```
 
-Na primeira configuração, vincule o projeto à conta Expo proprietária. Preserve os perfis de `eas.json`. Permita que o EAS gere a chave de assinatura Android e guarde o acesso à conta: essa chave será necessária para futuras atualizações. Não envie senhas, tokens ou chaves para o repositório.
+`preview` gera APK instalável sem Expo Go; `production` gera AAB para futura distribuição na loja. Preserve a conta e a chave Android para poder atualizar o aplicativo. Não adicione senhas, tokens ou chaves de assinatura ao repositório.
 
-Após a compilação terminar, o EAS fornece o link do APK para abrir no Android. O aparelho poderá pedir autorização para instalar pelo navegador. Teste salvar, fechar e reabrir o app antes de usar seus dados reais. O pacote Android é `com.jerculess.bateponto`.
+## Verificação
 
-## Comportamento
+12 testes automatizados de horários, estados de jornada, intervalos, versões, semana/mês, projetos, centavos e migração/persistência usando SQLite real do Node. O adaptador de teste exercita o SQL local; não substitui teste no Android. Exportação do bundle Android concluída. As novas telas ainda precisam ser testadas em aparelho real.
 
-- Valores iniciais: R$ 2.200, 44h/semana, divisor 220, adicional 50%, 08:00–19:00 e almoço 13:00–15:00.
-- Horário calculado: 9h/dia, 45h/semana. O excesso semanal exibido não determina sozinho as horas extras devidas.
-- Salvar cria uma versão local. Validade e ordem de gravação determinam a versão vigente; a tela abre a última edição salva e identifica separadamente a vigente hoje.
-- A data retroativa pede confirmação. Nenhum fechamento é recalculado nesta versão.
-- Dados ficam apenas no aparelho, sem backup remoto. Desinstalar o app pode apagá-los.
-- A indicação de compensação é declaratória; o aplicativo não valida um acordo jurídico.
-
-## Próximas etapas
-
-Ainda não implementados: batidas de ponto, login, sincronização, comissões, fechamento, convenção coletiva e cálculo trabalhista definitivo. A prévia considera apenas o salário fixo e não substitui folha de pagamento.
-
-`supabase/schema.sql` prepara a tabela remota com acesso restrito por usuário. Não foi aplicado a nenhum servidor. Para conectar: definir o projeto Supabase, autenticação, vinculação dos dados locais à conta e sincronização idempotente por client_id. Usar chave pública com RLS; nunca colocar service_role no aplicativo. Conflitos entre aparelhos devem ser revisados antes da escolha da configuração aplicável.
+A auditoria de dependências herdada do protótipo SDK 54 apresentou 14 avisos, incluindo dois altos em ferramentas de processamento de imagens/CSS. Revisar antes de distribuição de produção.
 
 ## Referências
 
-- Expo SQLite: https://docs.expo.dev/versions/v54.0.0/sdk/sqlite/
-- CLT: https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm
-
-A conferência jurídica deve incluir a categoria, localidade e instrumentos coletivos aplicáveis antes da ativação de cálculos definitivos.
-
-## Verificação local da preparação Android
-
-Dependências compatíveis segundo `expo install --check`; exportação do bundle Android concluída. Ainda não houve execução em aparelho ou geração de APK. A auditoria inicial encontrou 14 avisos nas dependências, incluindo dois de severidade alta em ferramentas de processamento de imagens/CSS; revisar e corrigir antes de distribuição de produção.
+- [Expo SQLite](https://docs.expo.dev/versions/v54.0.0/sdk/sqlite/)
+- [Geração de APK](https://docs.expo.dev/build-reference/apk/)
+- [CLT](https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm)
