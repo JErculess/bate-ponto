@@ -36,6 +36,8 @@ test('cinco jornadas 9h: 45h semanais e 1h extra estimada com compensação, sem
   assert.equal(report.extraMs, 3600000);
   const month = monthlyReport(sessions, '2026-11-01', time(21));
   assert.equal(month.days.length, 5); assert.equal(month.averageMs, 9 * 3600000);
+  assert.equal(month.days[0].extraMs, 12 * 60000);
+  assert.equal(month.dailyExtraMs, 3600000);
 });
 test('sem compensação: limite diário de 8h; desconhecido fica pendente', () => {
   const no = { ...version, config: { ...version.config, compensation: 'no' } };

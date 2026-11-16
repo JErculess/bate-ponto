@@ -66,7 +66,7 @@ export function dailyTotals(sessions, now) {
     const config = session.config; const weekday = parseDate(row.date).getDay();
     const weekly = Number(config.weeklyHours.replace(',', '.'));
     row.pending = config.compensation === 'unknown';
-    row.goalMs = [0, 6].includes(weekday) ? 0 : (config.compensation === 'yes' ? weekly / 5 : Math.min(8, weekly / 5)) * 3600000;
+    row.goalMs = [0, 6].includes(weekday) ? 0 : Math.round((config.compensation === 'yes' ? weekly / 5 : Math.min(8, weekly / 5)) * 60) * 60000;
     row.extraMs = row.pending ? null : Math.max(0, row.ms - row.goalMs);
   }
   return result;
@@ -83,7 +83,7 @@ export function weeklyReport(sessions, versions, anchor, now) {
     const session = [...sessions].sort((a, b) => a.startedAt - b.startedAt).find(s => dateKey(s.startedAt) === date);
     const config = session?.config ?? versionForDate(versions, date)?.config;
     if (!config) pending = true;
-    else goalMs += Number(config.weeklyHours.replace(',', '.')) * 3600000 / 5;
+    else goalMs += Math.round(Number(config.weeklyHours.replace(',', '.')) * 60 / 5) * 60000;
   }
   const ms = days.reduce((n, d) => n + d.ms, 0);
   const dailyExtra = days.reduce((n, d) => n + (d.extraMs ?? 0), 0);
